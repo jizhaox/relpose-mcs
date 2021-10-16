@@ -3,11 +3,11 @@
 %% Interface of the solver
 % [q_sols, t_sols, R_sols, q_sols_all, A] = solver_trans_intra_2ac(Image1, Image2, Ac, R_camera, T_camera);
 % INPUT
-% Image1: normalized image coordinates at view 1
-%   size is 2*2
+% Image1: homogeneous image coordinates (aka 3D bearing vectors) at view 1
+%   size is 3*2
 %   column i: image coordinate of i-th AC at view 1
-% Image2: normalized image coordinates at view 2
-%   size is 2*2
+% Image2: homogeneous image coordinates (aka 3D bearing vectors) at view 2
+%   size is 3*2
 %   column i: image coordinate of i-th AC at view 2
 % Ac: affine transformations
 %    size is 2*2*2
@@ -35,6 +35,9 @@ load('data_intra_ac1.mat');
 Image1 = Image1(1:2,:);
 Image2 = Image2(1:2,:);
 Ac = Ac(1:2,1:2,:);
+
+Image1(3,:) = 1;
+Image2(3,:) = 1;
 
 %% ground truth
 q = rotm2quat(Rf1tof2);

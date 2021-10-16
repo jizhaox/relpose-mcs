@@ -62,13 +62,13 @@ void format_convert(
 	Eigen::Vector3d X1, X2;
     for (int k = 0; k < 2; k++)
     {
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 3; i++)
         {
-            X1(i) = input_Image_1[k*2+i];
-            X2(i) = input_Image_2[k*2+i];
+            X1(i) = input_Image_1[k*3+i];
+            X2(i) = input_Image_2[k*3+i];
         }
-		X1(2) = 1.0;
-		X2(2) = 1.0;
+//		X1(2) = 1.0;
+//		X2(2) = 1.0;
         Image1.push_back(X1);
         Image2.push_back(X2);
     }

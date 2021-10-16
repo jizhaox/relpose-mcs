@@ -2,12 +2,12 @@
 
 %% Interface of the solver
 % [q_sols, t_sols, R_sols, q_sols_all, A] = solver_trans_inter_6pc(Image1, Image2, R_camera, T_camera, method);
-% Image1: normalized image coordinates at view 1
-%   size is 2*6
+% Image1: homogeneous image coordinates (aka 3D bearing vectors) at view 1
+%   size is 3*6
 %   column 1-3: PCs that appears in camera 1 of view 1
 %   column 4-6: PCs that appears in camera 2 of view 1
-% Image2: normalized image coordinates at view 2
-%   size is 2*6
+% Image2: homogeneous image coordinates (aka 3D bearing vectors) at view 2
+%   size is 3*6
 %   column 1-3: PCs that appears in camera 2 of view 2
 %   column 4-6: PCs that appears in camera 1 of view 2
 % R_camera: extrinsic rotation of perspective cameras in the two-camera rig 
@@ -37,6 +37,10 @@ Image1 = Image1(1:2,:);
 Image2 = Image2(1:2,:);
 Image1 = Image1(:, [1,3,5,2,4,6]);
 Image2 = Image2(:, [1,3,5,2,4,6]);
+
+Image1(3, :) = 1;
+Image2(3, :) = 1;
+
 R_camera = R_camera(:, :, 1:2);
 T_camera = T_camera(:, 1:2);
 
