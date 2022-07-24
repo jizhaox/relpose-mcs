@@ -9,8 +9,11 @@ disp('--------------6-point method & inter-camera case--------------')
 % For noise-free data, the residual of epipolar geometry equation should be small
 err_epipolar = zeros(6, 1);
 Tf_gt = [R_gt t_gt; 0 0 0 1];
-Tf_cam{1} = [R_cam(:,:,1), t_cam(:,1); 0, 0, 0, 1];
-Tf_cam{2} = [R_cam(:,:,2), t_cam(:,2); 0, 0, 0, 1];
+n_cam = size(R_cam,3);
+Tf_cam = cell(n_cam, 1);
+for ii = 1:n_cam
+    Tf_cam{ii} = [R_cam(:,:,ii), t_cam(:,ii); 0, 0, 0, 1];
+end
 for ii = 1:6
     if ii <= 3
         idx1 = 1;
@@ -31,7 +34,7 @@ for ii = 1:6
     E =skew_tij*Rij;
     err_epipolar(ii) = x2'*E*x1;
 end
-disp(['The maximum residual of epipolar geometry: ' num2str(max(abs(err_epipolar(:))))])
+disp(['The maximum residual of epipolar geometry: ' num2str(max(abs(err_epipolar(:))))]);
     
 %% run solver
 % set the 5th parameter as 0 (default), 48 solutions
@@ -55,8 +58,11 @@ disp('--------------6-point method & intra-camera case--------------')
 % For noise-free data, the residual of epipolar geometry equation should be small
 err_epipolar = zeros(6, 1);
 Tf_gt = [R_gt t_gt; 0 0 0 1];
-Tf_cam{1} = [R_cam(:,:,1), t_cam(:,1); 0, 0, 0, 1];
-Tf_cam{2} = [R_cam(:,:,2), t_cam(:,2); 0, 0, 0, 1];
+n_cam = size(R_cam,3);
+Tf_cam = cell(n_cam, 1);
+for ii = 1:n_cam
+    Tf_cam{ii} = [R_cam(:,:,ii), t_cam(:,ii); 0, 0, 0, 1];
+end
 for ii = 1:6
     if ii <= 3
         idx1 = 1;
@@ -77,7 +83,7 @@ for ii = 1:6
     E =skew_tij*Rij;
     err_epipolar(ii) = x2'*E*x1;
 end
-disp(['The maximum residual of epipolar geometry: ' num2str(max(abs(err_epipolar(:))))])
+disp(['The maximum residual of epipolar geometry: ' num2str(max(abs(err_epipolar(:))))]);
 
 %% run solver
 % 48 solutions
@@ -86,8 +92,7 @@ cay_sol = find_solution(cay_sols, cay_gt);
 t_sol = find_solution(t_sols, t_gt);
 cay_sol, t_sol, cay_gt, t_gt
 
-% add coordinate transformation
-% according to our evaluation, it has better numerical stability for some cases
+%% use reference transformation to improve numerical stability
 [cay_sols, t_sols, R_sols] = solver_trans_intra_6pc_enhance(Image1, Image2, R_cam, t_cam);
 cay_sol = find_solution(cay_sols, cay_gt);
 t_sol = find_solution(t_sols, t_gt);

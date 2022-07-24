@@ -145,7 +145,33 @@ void construct_M(
 
         int idx1 = 0;
         int idx2 = 0;
-        if (actype==INTER_CAM_CONSTRAINT_FULL || actype==INTER_CAM_CONSTRAINT_PARTIAL)
+		if(actype == GENERIC_CONSTRAINT_FULL || actype == GENERIC_CONSTRAINT_PARTIAL)
+        {
+            if (i==0)
+            {
+                idx1 = 0;
+                idx2 = 1;
+            }
+            else
+            {
+                idx1 = 2;
+                idx2 = 3;
+            }
+        }
+        else if (actype == CASE5_CONSTRAINT_FULL || actype == CASE5_CONSTRAINT_PARTIAL)
+        {
+            if (i==0)
+            {
+                idx1 = 0;
+                idx2 = 1;
+            }
+            else
+            {
+                idx1 = 1;
+                idx2 = 1;
+            }
+        }
+        else if (actype == INTER_CAM_CONSTRAINT_FULL || actype == INTER_CAM_CONSTRAINT_PARTIAL)
         {
             if (i==0)
             {
@@ -158,7 +184,7 @@ void construct_M(
                 idx2 = 0;
             }
         }
-        else if (actype==INTRA_CAM_CONSTRAINT_FULL || actype==INTRA_CAM_CONSTRAINT_PARTIAL)
+        else if (actype == INTRA_CAM_CONSTRAINT_FULL || actype == INTRA_CAM_CONSTRAINT_PARTIAL)
         {
             if (i==0)
             {
@@ -475,8 +501,17 @@ void create_coeffs(double* coeffs, double* input,
     M.clear();
     std::vector<Eigen::Matrix3d> R_camera, Ac;
     std::vector<Eigen::Vector3d> T_camera, Image1, Image2;
-    format_convert(input_Image_1, input_Image_2, input_affine_tran, extrinsic_R_camera, extrinsic_T_camera, 
-        Image1, Image2, Ac, R_camera, T_camera);
+    if (actype == GENERIC_CONSTRAINT_FULL || actype == GENERIC_CONSTRAINT_PARTIAL)
+    {
+        format_convert_generic(input_Image_1, input_Image_2, input_affine_tran, extrinsic_R_camera, extrinsic_T_camera, 
+            Image1, Image2, Ac, R_camera, T_camera);
+    }
+    else
+    {
+        format_convert(input_Image_1, input_Image_2, input_affine_tran, extrinsic_R_camera, extrinsic_T_camera, 
+            Image1, Image2, Ac, R_camera, T_camera);
+    }
+    
 
     construct_M(M, R_camera, T_camera, Ac, Image1, Image2, actype, is_known_angle);
 
@@ -504,7 +539,8 @@ void create_coeffs(double* coeffs, double* input,
 
     Eigen::Matrix<double,2,84> C_extra;
     Eigen::Matrix<double,2,165> C8_extra;
-    if (actype == INTER_CAM_CONSTRAINT_FULL || actype == INTRA_CAM_CONSTRAINT_FULL)
+    if (actype == GENERIC_CONSTRAINT_FULL || actype == CASE5_CONSTRAINT_FULL 
+        || actype == INTER_CAM_CONSTRAINT_FULL || actype == INTRA_CAM_CONSTRAINT_FULL)
     {
         construct_order6_extra_poly(M, C_extra, C8_extra, Sub_index_extra);
     }
@@ -512,7 +548,8 @@ void create_coeffs(double* coeffs, double* input,
     // prepare data for Matlab interface
     // Matlab memory is column-major order
     int cnt = 0;
-    if (actype == INTER_CAM_CONSTRAINT_PARTIAL || actype == INTRA_CAM_CONSTRAINT_PARTIAL)
+    if (actype == GENERIC_CONSTRAINT_PARTIAL || actype == CASE5_CONSTRAINT_PARTIAL 
+        || actype == INTER_CAM_CONSTRAINT_PARTIAL || actype == INTRA_CAM_CONSTRAINT_PARTIAL)
     {
         for (int j = 0; j < 84; j++)
         {
@@ -524,7 +561,8 @@ void create_coeffs(double* coeffs, double* input,
         }
     }
     cnt = 0;
-    if (actype == INTER_CAM_CONSTRAINT_FULL || actype == INTRA_CAM_CONSTRAINT_FULL)
+    if (actype == GENERIC_CONSTRAINT_FULL || actype == CASE5_CONSTRAINT_FULL 
+        || actype == INTER_CAM_CONSTRAINT_FULL || actype == INTRA_CAM_CONSTRAINT_FULL)
     {
         for (int j = 0; j < 84; j++)
         {
@@ -543,7 +581,8 @@ void create_coeffs(double* coeffs, double* input,
 
     // prepare data for the solver
     cnt = 0;
-    if (actype == INTER_CAM_CONSTRAINT_PARTIAL)
+    if (actype == GENERIC_CONSTRAINT_PARTIAL || actype == CASE5_CONSTRAINT_PARTIAL
+        ||actype == INTER_CAM_CONSTRAINT_PARTIAL)
     {
         for (int i = 0; i < Sub_index.cols(); i++)
         {
@@ -569,7 +608,8 @@ void create_coeffs(double* coeffs, double* input,
     }
 
     cnt = 0;
-    if (actype == INTER_CAM_CONSTRAINT_FULL)
+    if (actype == GENERIC_CONSTRAINT_FULL || actype == CASE5_CONSTRAINT_FULL
+        || actype == INTER_CAM_CONSTRAINT_FULL)
     {
         for (int i = 0; i < Sub_index.cols(); i++)
         {

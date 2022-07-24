@@ -9,11 +9,73 @@ using namespace Eigen;
 #define NEAR_ZERO_THRESHOLD 1e-14
 
 enum AC_TYPE{
+    GENERIC_CONSTRAINT_FULL,
+    CASE5_CONSTRAINT_FULL,
     INTER_CAM_CONSTRAINT_FULL,
-	INTRA_CAM_CONSTRAINT_FULL,
-	INTER_CAM_CONSTRAINT_PARTIAL,
-	INTRA_CAM_CONSTRAINT_PARTIAL
+    INTRA_CAM_CONSTRAINT_FULL,
+    GENERIC_CONSTRAINT_PARTIAL,
+    CASE5_CONSTRAINT_PARTIAL,
+    INTER_CAM_CONSTRAINT_PARTIAL,
+    INTRA_CAM_CONSTRAINT_PARTIAL
 };
+
+void format_convert_generic(
+    double* input_Image_1, double* input_Image_2, double* input_affine_tran, 
+    double* extrinsic_R_camera, double* extrinsic_T_camera, 
+    std::vector<Eigen::Vector3d>& Image1, std::vector<Eigen::Vector3d>& Image2, std::vector<Eigen::Matrix3d>& Ac,
+    std::vector<Eigen::Matrix3d>& R_camera, std::vector<Eigen::Vector3d>& T_camera)
+{
+    // data format convertion
+    Eigen::Matrix3d R;
+    for (int k = 0; k < 4; k++)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                // Matlab uses column-first order
+                R(i, j) = extrinsic_R_camera[k*9+j*3+i];
+            }
+        }
+        R_camera.push_back(R);
+    }
+    Eigen::Matrix3d A;
+    for (int k = 0; k < 2; k++)
+    {
+        A.setZero();
+        for (int i = 0; i < 2; i++)
+        {
+            for (int j = 0; j < 2; j++)
+            {
+                // Matlab uses column-first order
+                A(i, j) = input_affine_tran[k*4+j*2+i];
+            }
+        }
+        Ac.push_back(A);
+    }
+
+    Eigen::Vector3d T;
+    for (int k = 0; k < 4; k++)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            T(i) = extrinsic_T_camera[k*3+i];
+        }
+        T_camera.push_back(T);
+    }
+    Eigen::Vector3d X1, X2;
+    for (int k = 0; k < 2; k++)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            X1(i) = input_Image_1[k*3+i];
+            X2(i) = input_Image_2[k*3+i];
+        }
+        Image1.push_back(X1);
+        Image2.push_back(X2);
+    }
+    return;
+}
 
 void format_convert(
     double* input_Image_1, double* input_Image_2, double* input_affine_tran, 
@@ -88,7 +150,7 @@ void format_convert(
     return;
 }
 
-void quad2rotm(Eigen::Matrix<double,3,3>& rotm, Eigen::Matrix<double,3,1>& q)
+void cayley2rotm(Eigen::Matrix<double,3,3>& rotm, Eigen::Matrix<double,3,1>& q)
 {
     double qx = q(0);
     double qy = q(1);
@@ -105,7 +167,7 @@ void quad2rotm(Eigen::Matrix<double,3,3>& rotm, Eigen::Matrix<double,3,1>& q)
     return;
 }
 
-void quad2rotm(std::vector<Eigen::Matrix<double,3,3>>& rotm, std::vector<Eigen::Matrix<double,3,1>>& q_arr)
+void cayley2rotm(std::vector<Eigen::Matrix<double,3,3>>& rotm, std::vector<Eigen::Matrix<double,3,1>>& q_arr)
 {
     rotm.clear();
     Eigen::Matrix<double,3,3> M;

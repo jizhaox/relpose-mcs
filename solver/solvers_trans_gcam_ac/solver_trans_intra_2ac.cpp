@@ -73,7 +73,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     std::vector<Eigen::Matrix<double,3,1>> q_arr, t_arr;
     std::vector<Eigen::Matrix<double,3,3>> rotm;
     calculate_translation(sols, M, q_arr, t_arr, is_known_angle);
-    quad2rotm(rotm, q_arr);
+    cayley2rotm(rotm, q_arr);
 
     int n_real_sol = q_arr.size();
     double *q_real_sols, *t_real_sols, *rotm_real_sols;

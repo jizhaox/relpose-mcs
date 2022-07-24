@@ -8,10 +8,10 @@ function [Image1, Image2, R_extrinsic_para, T_extrinsic_para, R_gt, cay_gt, t_gt
 
 %% Two types of correspondence
 %% inter-cam correspondences contain
-% (1) 3 correspondences: (cam1 at time i) <--> (cam2 at time j) 
+% (1) 3 correspondences: (cam1 at time i) <--> (cam2 at time j)
 % (2) 3 correspondences: (cam2 at time i) <--> (cam1 at time j)
 %% intra-cam correspondences contain
-% (1) 3 correspondences: (cam1 at time i) <--> (cam2 at time i) 
+% (1) 3 correspondences: (cam1 at time i) <--> (cam1 at time j)
 % (2) 3 correspondences: (cam2 at time i) <--> (cam2 at time j)
 
 n_cam = 2;
